@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ქსოვილების ბრძოლა</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="online.css">
+  <link rel="stylesheet" href="online.css?v=2">
   <link rel="preload" href="assets/tissues.png" as="image">
   <script defer src="battle.js"></script>
   <script defer src="terrain.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="assets/peerjs.min.js"></script>
-  <script defer src="arena.js"></script>
-  <script defer src="network.js"></script>
-  <script defer src="online.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="arena.js?v=2"></script>
+  <script defer src="powers.js"></script>
+  <script defer src="network.js?v=2"></script>
+  <script defer src="online.js?v=2"></script>
+  <script defer src="game.js?v=2"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -140,9 +141,11 @@
     </section>
   </main>
 
+  <canvas id="power-art" aria-hidden="true"></canvas>
   <dialog id="room" aria-labelledby="room-title">
     <div class="dialog-header">
       <h2 id="room-title"><svg class="icon" aria-hidden="true"><use href="#i-users-round"/></svg>ონლაინ ბრძოლა</h2>
+      <strong id="choose-time" hidden></strong>
       <button class="round close" aria-label="გასვლა"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <form id="connect">
@@ -157,11 +160,15 @@
       </div>
     </form>
     <div id="selection" hidden>
-      <strong id="choose-time">13</strong>
       <div id="picks"></div>
       <strong id="pick-name"></strong>
+      <p id="pick-description"></p>
       <div class="levels" id="pick-level"></div>
-      <p id="skill-info"></p>
+      <p id="pick-subtype"></p>
+      <div class="duel-power">
+        <div><b id="skill-title"></b><span id="skill-delay"></span></div>
+        <p id="skill-info"></p>
+      </div>
       <p class="note">დროის ამოწურვისას ბრძოლა ავტომატურად დაიწყება.</p>
     </div>
     <p id="room-message" role="status"></p>

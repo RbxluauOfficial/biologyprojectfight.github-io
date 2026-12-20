@@ -41,7 +41,7 @@
 .or { display: flex; align-items: center; gap: 15px; color: #666; font-size: 14px; margin: 18px auto; }
 .or::before, .or::after { content: ""; height: 1px; background: #ccc; flex: 1; }
 #room-message:not(:empty) { margin-top: 16px; font-size: 14px; }
-#room:has(#selection:not([hidden])) .dialog-header { justify-content: center; }
+#room:has(#selection:not([hidden])) { width: min(530px, 94%); }
 #choose-time, #seconds {
   display: grid;
   place-items: center;
@@ -54,9 +54,24 @@
   margin-inline: auto;
   font-weight: 850;
 }
-#picks { margin: 22px 0; justify-content: center; }
-#pick-name { display: block; font-size: 19px; }
-#skill-info { font-size: 15px; min-height: 3.2em; margin: 16px auto; line-height: 1.6; }
+#choose-time {
+  margin: 0;
+  font-size: 21px;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(closest-side, white 82%, transparent 84%),
+    conic-gradient(var(--ink) calc(var(--left, 1) * 1turn), #ddd 0);
+}
+#picks { margin: 18px 0; justify-content: center; }
+#pick-name { display: block; font-size: 21px; }
+#pick-description { margin: 8px auto 0; font-size: 15px; line-height: 1.6; color: #414141; text-wrap: balance; }
+#pick-subtype:not(:empty) { margin-top: 6px; font-size: 14px; font-weight: 650; }
+.duel-power { padding: 14px 16px; background: var(--paper); border-radius: 15px; margin-top: 18px; text-align: left; }
+.duel-power div { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+#skill-delay { color: #555; font-size: 12px; font-weight: 650; }
+#skill-info { font-size: 14px; margin-top: 6px; line-height: 1.5; }
+#selection .note { background: none; padding: 12px 0 0; }
+#power-art { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 #playground, #live-score, #round-result {
   position: absolute;
   left: 50%;
@@ -118,15 +133,9 @@
 #arena .fighter.striking .sprite { transform: translateX(calc(var(--facing) * 35%)) rotate(calc(var(--facing) * 22deg)); }
 #arena .fighter.dashing .sprite { transform: scale(1.3,.8); opacity: .6; }
 #arena .fighter.hit .sprite { filter: invert(1); }
-#arena .fighter.shield::before, #arena .fighter.cast::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  border: 3px solid;
-  border-radius: 50%;
-}
-#arena .fighter.cast::before { animation: wave .32s ease-out forwards; }
-#arena .fighter.stun { opacity: .45; }
+#arena .fighter.fused { transition: none; }
+#arena .fighter.fused:not(.mine) b, #arena .fighter.fused:not(.mine) .health { visibility: hidden; }
+#arena .fighter.fused .sprite { transform: scale(.58); }
 #arena .effect { bottom: calc(100% + 42px); left: 50%; }
 #pad { display: flex; gap: min(2.2vw, 28px); align-items: center; justify-content: center; }
 #pad button {
@@ -155,7 +164,13 @@
   place-items: center;
 }
 #game[data-phase=playground] #pad :is([data-action=skill],[data-action=attack]) { display: none; }
-@keyframes wave { to { transform: scale(2.4); opacity: 0; } }
+@media (max-width: 540px), (max-height: 680px) {
+  #pick-description, #skill-info, #pick-subtype:not(:empty) { font-size: 13px; }
+  .duel-power { padding: 11px 12px; margin-top: 12px; font-size: 14px; }
+  #picks { margin: 12px 0; }
+  #pick-name { font-size: 18px; }
+  #choose-time { font-size: 17px; }
+}
 
 @media (max-width: 740px) {
   #online { height: clamp(32px, 8.8vw, 41px); width: clamp(32px, 8.8vw, 41px); padding: 0; }

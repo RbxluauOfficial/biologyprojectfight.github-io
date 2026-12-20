@@ -13,7 +13,7 @@ class RoomNetwork {
     this.host = !code;
     this.code = code || Array.from(crypto.getRandomValues(new Uint8Array(6)),
       n => String.fromCharCode(65 + n % 26)).join("");
-    const address = "tissue-battle-v1-" + this.code;
+    const address = "tissue-battle-v2-" + this.code;
     const peer = new Peer(this.host ? address : undefined, { secure: true });
     this.peer = peer;
     this.timeout = setTimeout(() => this.fail("კავშირი ვერ დამყარდა. სცადე თავიდან."), 20000);

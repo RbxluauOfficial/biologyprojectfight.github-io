@@ -1,6 +1,6 @@
 "use strict";
 
-const selectionSeconds = 13;
+const selectionSeconds = 30;
 const actions = ["left", "right", "jump", "dash", "skill", "attack"];
 
 function makePlayer(id, name, team) {
@@ -153,6 +153,7 @@ function initOnline(sound) {
   const invite = get("invite-code");
   const message = get("room-message");
   const pad = get("pad");
+  const art = createPowerArt(get("power-art"), get("field"));
   const figures = new Map();
   const pressed = new Map();
   let net;
@@ -175,6 +176,7 @@ function initOnline(sound) {
   }
 
   function exit(error = "") {
+    art.reset();
     host?.stop();
     net?.close();
     host = net = phase = me = null;
@@ -184,6 +186,7 @@ function initOnline(sound) {
     delete game.dataset.phase;
     form.hidden = false;
     get("selection").hidden = true;
+    get("choose-time").hidden = true;
     get("room-title").innerHTML = icon("users-round") + "ონლაინ ბრძოლა";
     get("room").querySelector(".close").hidden = false;
     form.querySelectorAll("button").forEach(b => b.disabled = false);
@@ -246,6 +249,8 @@ function initOnline(sound) {
     game.dataset.phase = phase;
     message.textContent = "";
     if (changed) {
+      art.reset();
+      get("choose-time").hidden = phase !== "select";
       pressed.clear();
       pad.querySelectorAll("button").forEach(b => b.classList.remove("held"));
       lastEvent = 0;
@@ -257,6 +262,7 @@ function initOnline(sound) {
         get("room-title").textContent = "აირჩიე ქსოვილი";
         room.querySelector(".close").hidden = true;
         get("choose-time").textContent = selectionSeconds;
+        get("choose-time").style.setProperty("--left", 1);
         renderPick();
         room.showModal();
         sound("tick");
@@ -302,7 +308,7 @@ function initOnline(sound) {
     }
     get("ready").hidden = myId !== "host";
     get("ready").disabled = !hasOpponents(players);
-    let text = myId === "host" ? "ქსოვილის არჩევა · 13 წამი" : "დაელოდე ოთახის შემქმნელს";
+    let text = myId === "host" ? `ქსოვილის არჩევა · ${selectionSeconds} წამი` : "დაელოდე ოთახის შემქმნელს";
     if (!hasOpponents(players)) text = "მოიწვიე მეტოქე ოთახის კოდით";
     get("waiting").textContent = text;
   }
@@ -332,7 +338,11 @@ function initOnline(sound) {
       levels.append(button);
     });
     get("pick-name").textContent = selected.name;
-    get("skill-info").textContent = "Q · " + Arena.skills[me.tissue];
+    get("pick-description").textContent = selected.description;
+    get("pick-subtype").textContent = selected.levels?.[me.level - 1] || "";
+    get("skill-title").textContent = "Q · " + powerNames[me.tissue];
+    get("skill-delay").textContent = "აღდგენა " + Arena.cooldowns[me.tissue] + " წმ";
+    get("skill-info").textContent = Arena.skills[me.tissue];
   }
 
   function choose(tissue, level) {
@@ -346,7 +356,9 @@ function initOnline(sound) {
   function draw(frame) {
     if (!frame) return;
     if (phase === "select") {
-      get("choose-time").textContent = Math.ceil(frame.time);
+      const clock = get("choose-time");
+      clock.textContent = Math.ceil(frame.time);
+      clock.style.setProperty("--left", frame.time / selectionSeconds);
       return;
     }
     if (!Array.isArray(frame.players)) return;
@@ -361,9 +373,10 @@ function initOnline(sound) {
       el.style.setProperty("--facing", p.facing === 1 ? 1 : -1);
       el.classList.toggle("defeated", !p.hp);
       el.classList.toggle("striking", p.attack > 0);
-      for (const key of ["dashing", "hit", "shield", "heal", "cast", "stun"]) {
+      for (const key of ["dashing", "hit", "heal"]) {
         el.classList.toggle(key, p[key] > 0);
       }
+      el.classList.toggle("fused", team === "animal" && !!frame.blade);
       bar.style.transform = "scaleX(" + p.hp / p.maxHp + ")";
       if (p.id === myId) {
         for (const key of ["skill", "dash"]) {
@@ -375,10 +388,11 @@ function initOnline(sound) {
     get("seconds").textContent = Math.ceil(frame.time);
     get("plant-total").textContent = "მცენარეები · " + hp.plant;
     get("animal-total").textContent = "ცხოველები · " + hp.animal;
+    if (phase === "fight") art.update(frame, players, me.team, lastEvent);
     for (const event of frame.events || []) {
       if (event.n <= lastEvent) continue;
       lastEvent = event.n;
-      if (event.type === "hit" || event.type === "heal") {
+      if (event.type === "hit" || event.type === "heal" || event.type === "revive") {
         const target = figures.get(event.to);
         if (!target) continue;
         const number = document.createElement("span");
@@ -386,13 +400,14 @@ function initOnline(sound) {
         number.textContent = (event.type === "hit" ? "−" : "+") + event.amount;
         number.onanimationend = () => number.remove();
         target.el.append(number);
-        sound(event.type);
-      } else if (event.from === myId) sound("tick");
+        sound(event.type === "revive" ? "start" : event.type);
+      } else if (event.type === "skill") sound("power");
+      else if (event.from === myId) sound("tick");
     }
   }
 
   const keys = {
-    KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
+    KeyA: "left", ArrowLeft: "left", Comma: "left", KeyD: "right", ArrowRight: "right", Period: "right",
     Space: "jump", KeyW: "jump", ArrowUp: "jump", ShiftLeft: "dash",
     ShiftRight: "dash", KeyQ: "skill", KeyJ: "attack"
   };
