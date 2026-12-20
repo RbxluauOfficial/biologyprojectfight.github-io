@@ -1,0 +1,189 @@
+#online {
+  background: var(--ink);
+  color: white;
+  height: clamp(42px, 3.5vw, 56px);
+  gap: 9px;
+  padding: 0 20px;
+  font-size: clamp(14px, 1.14vw, 19px);
+  border-radius: 32px;
+}
+#online:hover { background: #373737; }
+#game:has(#controls.playing) #online,
+#game[data-phase] :is(#online,#reset,#lineup,#controls,#help,.centerstage,#notice),
+#game:not([data-phase]) :is(#leave,#arena,#pad),
+#game:not([data-phase="playground"]) #playground,
+#game:not([data-phase="fight"]) #live-score,
+#game:not([data-phase="result"]) #round-result { display: none; }
+
+#room { width: min(480px, 94%); }
+#room-title, .invitation, .join-row, #picks, #live-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#connect { text-align: left; }
+#connect label { display: block; font-weight: 650; font-size: 14px; margin-bottom: 7px; }
+#connect input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 16px;
+  border: 2px solid #bbb;
+  border-radius: 13px;
+  color: inherit;
+  font: inherit;
+}
+#connect input:focus { outline: none; border-color: var(--ink); }
+#connect button, #ready { min-height: 50px; font-size: 16px; }
+#connect button:disabled, #ready:disabled { opacity: .45; cursor: default; transform: none; }
+#invite-code, #room-code { text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
+#create-room { width: 100%; margin-top: 16px; }
+.or { display: flex; align-items: center; gap: 15px; color: #666; font-size: 14px; margin: 18px auto; }
+.or::before, .or::after { content: ""; height: 1px; background: #ccc; flex: 1; }
+#room-message:not(:empty) { margin-top: 16px; font-size: 14px; }
+#room:has(#selection:not([hidden])) .dialog-header { justify-content: center; }
+#choose-time, #seconds {
+  display: grid;
+  place-items: center;
+  width: 2.25em;
+  aspect-ratio: 1;
+  font-size: clamp(24px, 3vw, 34px);
+  background: var(--paper);
+  border-radius: 50%;
+  border: 2px solid;
+  margin-inline: auto;
+  font-weight: 850;
+}
+#picks { margin: 22px 0; justify-content: center; }
+#pick-name { display: block; font-size: 19px; }
+#skill-info { font-size: 15px; min-height: 3.2em; margin: 16px auto; line-height: 1.6; }
+#playground, #live-score, #round-result {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  width: min(570px, 90%);
+  text-align: center;
+}
+#playground { z-index: 1; }
+.invitation { justify-content: center; margin-bottom: 16px; }
+.invitation button { gap: 8px; padding: 10px; font-size: 14px; }
+.invitation button:hover { text-decoration: underline; }
+#copy-code { border-radius: 10px; background: var(--paper); }
+#room-code { font-size: 18px; }
+#roster { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+#roster button { width: 100%; font-size: 17px; padding: 10px; border: 2px solid var(--ink); border-radius: 13px; }
+#roster [aria-pressed=true] { color: white; background: var(--ink); }
+#roster ul {
+  padding: 0;
+  margin: 10px 0;
+  list-style: none;
+  display: flex;
+  gap: 3px 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 26px;
+  max-height: 64px;
+  overflow: auto;
+  font-size: 15px;
+}
+#roster li { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#roster .mine { font-weight: 800; text-decoration: underline; }
+#waiting { font-size: 13px; color: #555; margin-top: 9px; overflow-wrap: anywhere; }
+#ready { min-width: 170px; }
+#live-score { width: min(740px, 94%); top: 27%; font-size: clamp(13px, 1.8vw, 24px); }
+#live-score b { flex: 1; }
+#round-result { font-size: clamp(24px, 3vw, 44px); }
+#arena { position: absolute; inset: 0; pointer-events: none; }
+#arena .fighter {
+  width: min(5.8vw, 10svh, 88px);
+  transition: bottom 50ms linear, left 50ms linear;
+}
+#arena .fighter b {
+  position: absolute;
+  bottom: calc(108% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(10px, 1vw, 15px);
+  border-radius: 6px;
+  max-width: 12vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 5px;
+  background: white;
+}
+#arena .fighter.mine b { color: white; background: var(--ink); }
+#arena .fighter .sprite { transition: transform 90ms; }
+#arena .fighter.striking .sprite { transform: translateX(calc(var(--facing) * 35%)) rotate(calc(var(--facing) * 22deg)); }
+#arena .fighter.dashing .sprite { transform: scale(1.3,.8); opacity: .6; }
+#arena .fighter.hit .sprite { filter: invert(1); }
+#arena .fighter.shield::before, #arena .fighter.cast::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border: 3px solid;
+  border-radius: 50%;
+}
+#arena .fighter.cast::before { animation: wave .32s ease-out forwards; }
+#arena .fighter.stun { opacity: .45; }
+#arena .effect { bottom: calc(100% + 42px); left: 50%; }
+#pad { display: flex; gap: min(2.2vw, 28px); align-items: center; justify-content: center; }
+#pad button {
+  width: min(12vw, 12vh, 88px);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+  background: var(--paper);
+  border: 2px solid;
+  border-radius: min(2.6vw, 16px);
+  box-shadow: 0 3px;
+  font-size: clamp(15px, 1.8vw, 24px);
+  touch-action: none;
+}
+#pad button.held { transform: translateY(3px); box-shadow: none; background: #ccc; }
+#pad kbd { font: 720 clamp(10px, 1vw, 14px) Noto, sans-serif; }
+#pad button span:not(:empty) {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  border-radius: inherit;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+#game[data-phase=playground] #pad :is([data-action=skill],[data-action=attack]) { display: none; }
+@keyframes wave { to { transform: scale(2.4); opacity: 0; } }
+
+@media (max-width: 740px) {
+  #online { height: clamp(32px, 8.8vw, 41px); width: clamp(32px, 8.8vw, 41px); padding: 0; }
+  #online span { display: none; }
+  #playground { top: 42%; }
+  #roster button { font-size: 14px; }
+  .invitation { gap: 4px; margin-bottom: 10px; }
+  .invitation button { font-size: 12px; padding: 8px; }
+  #room-code { font-size: 15px; }
+  #pad button { gap: 1px; }
+  #picks { gap: 7px; }
+  #arena .fighter { width: 7vw; }
+}
+@media (max-height: 650px) {
+  #playground { top: 43%; width: min(450px,85%); }
+  #roster ul { margin: 5px 0; font-size: 12px; min-height: 17px; max-height: 36px; }
+  #roster button, #ready { font-size: 13px; padding: 6px; min-height: 32px; }
+  .invitation { margin-bottom: 6px; }
+  #waiting { font-size: 12px; margin-top: 4px; }
+  #live-score { top: 32%; }
+}
+@media (max-height: 480px) {
+  #game[data-phase] h1, #game[data-phase] #pad kbd { display: none; }
+  #game[data-phase] header { left: auto; right: 2vw; }
+  #playground { top: 34%; width: 57%; }
+  .invitation button { padding: 3px; font-size: 11px; }
+  #room-code { font-size: 13px; }
+  #live-score { top: 15%; width: 62%; }
+  #arena .fighter { width: min(5.8vw,10svh); }
+  #seconds { font-size: 17px; }
+}
